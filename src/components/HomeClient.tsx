@@ -110,8 +110,9 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
     { name: "Sosha", short: "SOSHA", desc: "Soshanguve - Street, Pantsula", count: "19 items", color: "bg-[#E8E2D6]", hoverColor: "bg-[#D5CDBA]" },
   ];
 
-  // REAL PRODUCTS FROM SUPABASE - mapped to your UI shape
+  // REAL PRODUCTS FROM SUPABASE - mapped to your UI shape - WITH ID FOR PRODUCT PAGE
   const products = realProducts.map((p: any) => ({
+    id: p.id,
     name: p.name,
     brand: p.brands?.name || 'Unknown Brand',
     price: Math.round(p.price_cents / 100),
@@ -127,11 +128,15 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
     description: p.description,
   }));
 
-  // --- CART LOGIC ---
+  // --- CART LOGIC - SIZE AWARE ---
   useEffect(() => {
     const saved = localStorage.getItem("diary-cart");
     if (saved) {
       try { setCart(JSON.parse(saved)); } catch {}
+    }
+    // If coming from Product Page Buy Now
+    if (typeof window !== "undefined" && window.location.search.includes("openCart=1")) {
+      setCartOpen(true);
     }
   }, []);
 
@@ -139,22 +144,31 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
     localStorage.setItem("diary-cart", JSON.stringify(cart));
   }, [cart]);
 
+  // Cart key = name + size, so M and L are different items
+  const getCartKey = (item: any) => `${item.name}__${item.size || "NoSize"}`;
+
   const addToCart = (p: any) => {
+    // If product has no size yet (added from grid), send to product page to pick size
+    if (!p.size) {
+      window.location.href = `/product/${p.id}`;
+      return;
+    }
     setCart((prev) => {
-      const found = prev.find((item) => item.name === p.name);
+      const found = prev.find((item) => getCartKey(item) === getCartKey(p));
       if (found) {
-        return prev.map((item) => item.name === p.name ? { ...item, qty: item.qty + 1 } : item);
+        return prev.map((item) => getCartKey(item) === getCartKey(p) ? { ...item, qty: item.qty + (p.qty || 1) } : item);
       }
-      return [...prev, { ...p, qty: 1 }];
+      return [...prev, { ...p, qty: p.qty || 1 }];
     });
+    setCartOpen(true);
   };
 
-  const removeFromCart = (name: string) => {
-    setCart((prev) => prev.filter((i) => i.name !== name));
+  const removeFromCart = (key: string) => {
+    setCart((prev) => prev.filter((i) => getCartKey(i) !== key));
   };
 
-  const changeQty = (name: string, delta: number) => {
-    setCart((prev) => prev.map((i) => i.name === name ? { ...i, qty: Math.max(1, i.qty + delta) } : i));
+  const changeQty = (key: string, delta: number) => {
+    setCart((prev) => prev.map((i) => getCartKey(i) === key ? { ...i, qty: Math.max(1, i.qty + delta) } : i));
   };
 
   const deliveryFees: Record<string, number> = {
@@ -195,11 +209,11 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
     }
 
     const items = cart.map((item) => {
-      const real = realProducts.find((rp: any) => rp.name === item.name);
+      const real = realProducts.find((rp: any) => rp.id === item.id || rp.name === item.name);
       return {
         order_id: order.id,
-        product_id: real?.id || null,
-        product_name: item.name,
+        product_id: real?.id || item.id || null,
+        product_name: item.size ? `${item.name} (Size ${item.size})` : item.name,
         quantity: item.qty,
         price_cents: item.price * 100
       };
@@ -209,7 +223,7 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
 
     // --- DECREASE STOCK ---
     for (const item of cart) {
-      const real = realProducts.find((rp: any) => rp.name === item.name);
+      const real = realProducts.find((rp: any) => rp.id === item.id || rp.name === item.name);
       if (real) {
         const newStock = Math.max(0, (real.stock || 0) - item.qty);
         await supabaseClient.from('products').update({ stock: newStock }).eq('id', real.id);
@@ -588,7 +602,7 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
             </div>
           </div>
 
-          {/* RESULTS */}
+          {/* RESULTS - NOW WITH PRODUCT PAGE LINKS */}
           <div id="shop-results" className="mt-10 scroll-mt-[90px]">
             <div className="flex justify-between items-center">
               <h3 className="font-black text-xl">{resultTitle}</h3>
@@ -603,22 +617,27 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
             ) : (
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 mt-4">
                 {filteredProducts.map((p) => (
-                  <div key={p.name} className="group bg-[#F6F5F2] border border-[#E5E2DB] rounded-[18px] overflow-hidden flex flex-col hover:border-black hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
-                    <div className="bg-[#EDEAE3] aspect-square flex items-center justify-center p-3 relative overflow-hidden">
-                      {p.image_url ? (
-                        <img src={p.image_url} alt={p.name} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition" />
-                      ) : (
-                        <span className="text-center font-black text-[#5A5A55] text-sm leading-tight group-hover:scale-105 transition">{p.name}</span>
-                      )}
-                      {p.onSale && <span className="absolute top-2 left-2 bg-[#B91C1C] text-white text-[10px] font-bold px-2 py-1 rounded-full z-10">ON-SALE</span>}
-                      <span className="absolute top-2 right-2 bg-white text-[10px] font-bold px-2 py-1 rounded-full z-10">{p.kasi}</span>
-                      <span className="absolute inset-0 bg-black/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"><span className="bg-white text-black px-4 py-2 rounded-full font-bold text-xs">Quick View →</span></span>
-                    </div>
+                  <div key={p.id || p.name} className="group bg-[#F6F5F2] border border-[#E5E2DB] rounded-[18px] overflow-hidden flex flex-col hover:border-black hover:shadow-lg hover:-translate-y-1 transition-all duration-300">
+                    <a href={`/product/${p.id}`} className="block">
+                      <div className="bg-[#EDEAE3] aspect-square flex items-center justify-center p-3 relative overflow-hidden">
+                        {p.image_url ? (
+                          <img src={p.image_url} alt={p.name} className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition" />
+                        ) : (
+                          <span className="text-center font-black text-[#5A5A55] text-sm leading-tight group-hover:scale-105 transition">{p.name}</span>
+                        )}
+                        {p.onSale && <span className="absolute top-2 left-2 bg-[#B91C1C] text-white text-[10px] font-bold px-2 py-1 rounded-full z-10">ON-SALE</span>}
+                        <span className="absolute top-2 right-2 bg-white text-[10px] font-bold px-2 py-1 rounded-full z-10">{p.kasi}</span>
+                        <span className="absolute inset-0 bg-black/80 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300 z-10"><span className="bg-white text-black px-4 py-2 rounded-full font-bold text-xs">View Product →</span></span>
+                      </div>
+                    </a>
                     <div className="p-3 flex flex-col flex-1">
                       <p className="text-[10px] uppercase text-[#8A857C]">{p.brand} • {p.gender} • {p.kasi}</p>
-                      <h4 className="font-bold text-sm mt-1 flex-1 leading-tight">{p.name}</h4>
+                      <a href={`/product/${p.id}`}><h4 className="font-bold text-sm mt-1 flex-1 leading-tight hover:underline">{p.name}</h4></a>
                       <div className="flex items-center gap-2 mt-2"><span className="font-black">R{p.price}</span><span className="text-xs text-[#8A857C] line-through">R{p.oldPrice}</span></div>
-                      <button onClick={() => addToCart(p)} className="w-full mt-2 bg-black text-white py-3 rounded-full font-bold text-xs min-h-[44px] hover:scale-[1.02] transition">Add to Cart</button>
+                      <div className="flex gap-2 mt-2">
+                        <a href={`/product/${p.id}`} className="flex-1 text-center bg-white border border-black py-3 rounded-full font-bold text-xs min-h-[44px] flex items-center justify-center">View →</a>
+                        <button onClick={() => addToCart(p)} className="flex-1 bg-black text-white py-3 rounded-full font-bold text-xs min-h-[44px] hover:scale-[1.02] transition">Pick Size →</button>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -628,80 +647,75 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
         </div>
       </div>
 
-      {/* ===== FOOTER ===== */}
-      <footer className="bg-[#1C1C1A] text-white px-4 sm:px-6 lg:px-12 pt-10 pb-6">
-        <div className="max-w-[1400px] mx-auto">
-          <div className="flex flex-col sm:flex-row justify-between gap-6 pb-8 border-b border-white/15">
-            <div>
-              <h2 className="text-3xl font-black tracking-tighter">THE DIARY</h2>
-              <p className="text-white/60 text-sm mt-1 max-w-sm">Wear Your Story. The best local brands. One diary. From Amapiano to Amapantsula, Amabhinca to Amabujwa.</p>
-              <p className="text-[11px] tracking-[0.2em] text-white/40 mt-3">JOHANNESBURG • SOWETO • TEMBISA • ALEX • PHELI • SOSHA</p>
-            </div>
-            <div className="sm:text-right shrink-0">
-              <p className="font-bold">Got a brand?</p>
-              <p className="text-white/60 text-sm">sell on the diary.</p>
-              <button onClick={() => setShowSignup(true)} className="mt-3 bg-white text-black px-6 py-3.5 rounded-full font-bold text-sm min-h-[48px] hover:scale-[1.03] transition">Signup Brand →</button>
-            </div>
-          </div>
+      {/* ===== FOOTER - SAME COLOURS ===== */}
+<footer className="bg-[#1C1C1A] text-white px-4 sm:px-6 lg:px-12 pt-10 pb-6">
+  <div className="max-w-[1400px] mx-auto">
+    <div className="flex flex-col sm:flex-row justify-between gap-6 pb-8 border-b border-white/15">
+      <div>
+        <h2 className="text-3xl font-black tracking-tighter">THE DIARY</h2>
+        <p className="text-white/60 text-sm mt-1 max-w-sm">Wear Your Story. The best local brands. One diary. From Amapiano to Amapantsula, Amabhinca to Amabujwa.</p>
+        <p className="text-[11px] tracking-[0.2em] text-white/40 mt-3">JOHANNESBURG • SOWETO • TEMBISA • ALEX • PHELI • SOSHA</p>
+      </div>
+      <div className="sm:text-right shrink-0">
+        <p className="font-bold">Got a brand?</p>
+        <p className="text-white/60 text-sm">sell on the diary.</p>
+        <button onClick={() => setShowSignup(true)} className="mt-3 bg-white text-black px-6 py-3.5 rounded-full font-bold text-sm min-h-[48px] hover:scale-[1.03] transition">Signup Brand →</button>
+      </div>
+    </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 py-8">
-            <div>
-              <h3 className="font-black text-sm tracking-[0.15em]">📍 PICKUP</h3>
-              <p className="text-white/60 text-xs mt-1">Collect at rank. Cheapest.</p>
-              <ul className="mt-3 space-y-2 text-sm">
-                <li><span className="font-bold">Soweto</span><br/><span className="text-white/60 text-xs">Maponya Mall Rank • Thu 10am-4pm</span></li>
-                <li><span className="font-bold">Tembisa</span><br/><span className="text-white/60 text-xs">Phumulani Mall • Thu 10am-4pm</span></li>
-                <li><span className="font-bold">Alex</span><br/><span className="text-white/60 text-xs">Pan Africa • Fri 10am-4pm</span></li>
-                <li><span className="font-bold">Pheli</span><br/><span className="text-white/60 text-xs">Marabastad Rank • Fri 10am-4pm</span></li>
-                <li><span className="font-bold">Sosha</span><br/><span className="text-white/60 text-xs">Sosha Crossing • Fri 10am-4pm</span></li>
-              </ul>
-            </div>
+    <div className="grid grid-cols-2 lg:grid-cols-4 gap-6 py-8">
+      {/* DELIVERY - SAME STYLE AS YOUR TRACK BOX */}
+      <div>
+        <h3 className="font-black text-sm tracking-[0.15em]">🚕 DELIVERY</h3>
+        <p className="text-white/60 text-xs mt-1">Fast, tracked, no stress.</p>
+        <p className="text-sm mt-3 text-white/80 leading-relaxed">We deliver to your kasi.<br/>You track it with your code.</p>
+        <a href="/delivery" className="inline-block mt-4 bg-white text-black px-5 py-3 rounded-full font-bold text-sm hover:scale-[1.03] transition">Delivery Info →</a>
+      </div>
 
-            <div>
-              <h3 className="font-black text-sm tracking-[0.15em]">🚕 DELIVERY</h3>
-              <p className="text-white/60 text-xs mt-1">Via taxi. No fuel cost for you.</p>
-              <ul className="mt-3 space-y-2 text-sm">
-                <li className="flex justify-between gap-2"><span>Rank Pickup</span><span className="font-bold">R60</span></li>
-                <li className="flex justify-between gap-2"><span>Same Kasi</span><span className="font-bold">R80</span></li>
-                <li className="flex justify-between gap-2"><span>Kasi to Kasi</span><span className="font-bold">R100</span></li>
-                <li className="flex justify-between gap-2"><span>Door-to-Door</span><span className="font-bold">R130</span></li>
-              </ul>
-            </div>
+      {/* RETURNS - SAME STYLE */}
+      <div>
+        <h3 className="font-black text-sm tracking-[0.15em]">↩️ RETURNS</h3>
+        <p className="text-white/60 text-xs mt-1">Changed your mind?</p>
+        <p className="text-sm mt-3 text-white/80 leading-relaxed">7 days to return.<br/>Unworn + tags on.</p>
+        <a href="/delivery#returns" className="inline-block mt-4 bg-white text-black px-5 py-3 rounded-full font-bold text-sm hover:scale-[1.03] transition">Returns Info →</a>
+      </div>
 
-            <div>
-              <h3 className="font-black text-sm tracking-[0.15em]">📦 TRACK PARCEL</h3>
-              <p className="text-white/60 text-xs mt-1">Where is your parcel?</p>
-              <p className="text-sm mt-3 text-white/80 leading-relaxed">Ordered → At Rank →<br/>On Taxi → Delivered</p>
-              <a href="/track" className="inline-block mt-4 bg-white text-black px-5 py-3 rounded-full font-bold text-sm hover:scale-[1.03] transition">Track Parcel →</a>
-              <p className="text-white/50 text-xs mt-3">You will need your code.<br/>e.g. SOW-001</p>
-            </div>
+      <div>
+        <h3 className="font-black text-sm tracking-[0.15em]">📦 TRACK PARCEL</h3>
+        <p className="text-white/60 text-xs mt-1">Where is your parcel?</p>
+        <p className="text-sm mt-3 text-white/80 leading-relaxed">Ordered → At Rank →<br/>On Taxi → Delivered</p>
+        <a href="/track" className="inline-block mt-4 bg-white text-black px-5 py-3 rounded-full font-bold text-sm hover:scale-[1.03] transition">Track Parcel →</a>
+        <p className="text-white/50 text-xs mt-3">You will need your code.<br/>e.g. SOW-001</p>
+      </div>
 
-            <div>
-              <h3 className="font-black text-sm tracking-[0.15em]">📱 SOCIALS</h3>
-              <p className="text-white/60 text-xs mt-1">Follow the diary.</p>
-              <div className="flex flex-wrap gap-2 mt-3">
-                <a href="https://instagram.com" target="_blank" className="bg-white/10 hover:bg-white hover:text-black transition px-4 py-2.5 rounded-full text-sm font-bold">Instagram</a>
-                <a href="https://tiktok.com" target="_blank" className="bg-white/10 hover:bg-white hover:text-black transition px-4 py-2.5 rounded-full text-sm font-bold">TikTok</a>
-                <a href="https://wa.me/27600000000" target="_blank" className="bg-white/10 hover:bg-white hover:text-black transition px-4 py-2.5 rounded-full text-sm font-bold">WhatsApp</a>
-                <a href="https://x.com" target="_blank" className="bg-white/10 hover:bg-white hover:text-black transition px-4 py-2.5 rounded-full text-sm font-bold">X</a>
-              </div>
-              <h3 className="font-black text-sm tracking-[0.15em] mt-6">HELP</h3>
-              <div className="mt-2 space-y-1 text-sm text-white/70">
-                <a href="/about" className="block hover:text-white">About</a>
-                <a href="/brands" className="block hover:text-white">Brands</a>
-                <a href="/track" className="block hover:text-white">Track Parcel</a>
-                <button onClick={scrollToShop} className="block hover:text-white">Shop</button>
-                <button onClick={() => setShowSignup(true)} className="block hover:text-white">Sell With Us</button>
-              </div>
-            </div>
-          </div>
-
-          <div className="border-t border-white/15 pt-4 flex flex-col sm:flex-row justify-between gap-2 text-xs text-white/50">
-            <p>© 2026 THE DIARY — Johannesburg. Wear Your Story.</p>
-            <p>Pickup • Delivery via Taxi • No fuel, just batching.</p>
-          </div>
+      <div>
+        <h3 className="font-black text-sm tracking-[0.15em]">📱 SOCIALS</h3>
+        <p className="text-white/60 text-xs mt-1">Follow the diary.</p>
+        <div className="flex flex-wrap gap-2 mt-3">
+          <a href="https://instagram.com" target="_blank" className="bg-white/10 hover:bg-white hover:text-black transition px-4 py-2.5 rounded-full text-sm font-bold">Instagram</a>
+          <a href="https://tiktok.com" target="_blank" className="bg-white/10 hover:bg-white hover:text-black transition px-4 py-2.5 rounded-full text-sm font-bold">TikTok</a>
+          <a href="https://wa.me/27600000000" target="_blank" className="bg-white/10 hover:bg-white hover:text-black transition px-4 py-2.5 rounded-full text-sm font-bold">WhatsApp</a>
+          <a href="https://x.com" target="_blank" className="bg-white/10 hover:bg-white hover:text-black transition px-4 py-2.5 rounded-full text-sm font-bold">X</a>
         </div>
-      </footer>
+        <h3 className="font-black text-sm tracking-[0.15em] mt-6">HELP</h3>
+        <div className="mt-2 space-y-1 text-sm text-white/70">
+          <a href="/about" className="block hover:text-white">About</a>
+          <a href="/brands" className="block hover:text-white">Brands</a>
+          <a href="/delivery" className="block hover:text-white">Delivery & Returns</a>
+          <a href="/track" className="block hover:text-white">Track Parcel</a>
+          <button onClick={scrollToShop} className="block hover:text-white">Shop</button>
+          <button onClick={() => setShowSignup(true)} className="block hover:text-white">Sell With Us</button>
+          <a href="/brand-dashboard" className="block hover:text-white font-bold">Brand Login →</a>
+        </div>
+      </div>
+    </div>
+
+    <div className="border-t border-white/15 pt-4 flex flex-col sm:flex-row justify-between gap-2 text-xs text-white/50">
+      <p>© 2026 THE DIARY — Johannesburg. Wear Your Story.</p>
+      <p>Pickup • Delivery via Taxi • No fuel, just batching.</p>
+    </div>
+  </div>
+</footer>
 
       {/* SIGNUP BRAND MODAL - REAL + MULTI CATEGORY */}
       {showSignup && (
@@ -753,7 +767,7 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
         </div>
       )}
 
-      {/* CART DRAWER */}
+      {/* CART DRAWER - SIZE AWARE */}
       {cartOpen && (
         <div className="fixed inset-0 z-50 bg-black/70 flex justify-end" onClick={() => setCartOpen(false)}>
           <div className="bg-white w-full max-w-[420px] h-full p-5 overflow-y-auto" onClick={(e) => e.stopPropagation()}>
@@ -766,24 +780,27 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
             ) : (
               <>
                 <div className="mt-5 space-y-3">
-                  {cart.map((item) => (
-                    <div key={item.name} className="flex gap-3 border rounded-[14px] p-3">
-                      {item.image_url && <img src={item.image_url} alt={item.name} className="w-[70px] h-[70px] object-cover rounded-[10px]" />}
-                      <div className="flex-1">
-                        <p className="font-bold text-sm">{item.name}</p>
-                        <p className="text-xs text-[#8A857C]">{item.brand}</p>
-                        <div className="flex justify-between items-center mt-2">
-                          <div className="flex items-center gap-2">
-                            <button onClick={() => changeQty(item.name, -1)} className="w-[28px] h-[28px] rounded-full border">-</button>
-                            <span className="font-bold text-sm">{item.qty}</span>
-                            <button onClick={() => changeQty(item.name, 1)} className="w-[28px] h-[28px] rounded-full border">+</button>
+                  {cart.map((item) => {
+                    const key = getCartKey(item);
+                    return (
+                      <div key={key} className="flex gap-3 border rounded-[14px] p-3">
+                        {item.image_url && <img src={item.image_url} alt={item.name} className="w-[70px] h-[70px] object-cover rounded-[10px]" />}
+                        <div className="flex-1">
+                          <p className="font-bold text-sm">{item.name}</p>
+                          <p className="text-xs text-[#8A857C]">{item.brand} {item.size ? `• Size: ${item.size}` : "• No size - pick on product page"}</p>
+                          <div className="flex justify-between items-center mt-2">
+                            <div className="flex items-center gap-2">
+                              <button onClick={() => changeQty(key, -1)} className="w-[28px] h-[28px] rounded-full border">-</button>
+                              <span className="font-bold text-sm">{item.qty}</span>
+                              <button onClick={() => changeQty(key, 1)} className="w-[28px] h-[28px] rounded-full border">+</button>
+                            </div>
+                            <b>R{item.price * item.qty}</b>
                           </div>
-                          <b>R{item.price * item.qty}</b>
                         </div>
+                        <button onClick={() => removeFromCart(key)} className="text-[#B91C1C] text-sm font-bold">✕</button>
                       </div>
-                      <button onClick={() => removeFromCart(item.name)} className="text-[#B91C1C] text-sm font-bold">✕</button>
-                    </div>
-                  ))}
+                    );
+                  })}
                 </div>
                 <div className="mt-5 border-t pt-4 space-y-1 text-sm">
                   <div className="flex justify-between"><span>Subtotal</span><b>R{cartSubtotal}</b></div>
@@ -818,6 +835,10 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
               <div className="bg-[#F6F5F2] rounded-[14px] p-3 text-xs">
                 <p className="font-bold">Delivery fees:</p>
                 <p className="text-[#5A5A55] mt-1">Rank Pickup R60 • Same Kasi R80 • Kasi to Kasi R100 • Door-to-Door R130</p>
+              </div>
+              <div className="bg-white border rounded-[14px] p-3 text-xs">
+                <p className="font-bold">Your items:</p>
+                {cart.map((i: any) => <p key={getCartKey(i)} className="text-[#5A5A55] mt-1">• {i.name} {i.size ? `(Size ${i.size})` : ""} x{i.qty} - R{i.price * i.qty}</p>)}
               </div>
               <button onClick={handleCheckout} disabled={isCheckingOut} className="w-full bg-black text-white py-4 rounded-full font-bold disabled:opacity-50">
                 {isCheckingOut ? "Placing Order..." : `Place Order • R${cartTotal}`}
