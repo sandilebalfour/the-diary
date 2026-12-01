@@ -59,12 +59,16 @@ export default function AdminPage() {
 
   const approveBrand = async (app: any) => {
     const { error } = await supabaseClient.from("brands").insert({
-      name: app.brand_name,
-      location: app.kasi,
-      instagram: app.instagram || "",
-      whatsapp: app.whatsapp || "",
-      category: Array.isArray(app.category) ? app.category : [app.category],
-    }).select().single();
+  name: app.brand_name,
+  slug: app.brand_name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+  location: app.kasi,
+  description: app.about,
+  whatsapp: app.whatsapp,
+  instagram: app.instagram,
+  category: app.category,
+  is_approved: true,
+  tag: app.category?.[0] || 'KASI'
+}).select().single();
     if (error) { alert("Error: " + error.message); return; }
     await supabaseClient.from("brand_applications").update({ status: "approved" }).eq("id", app.id);
     alert(`${app.brand_name} approved! They can now login to /brand-dashboard with WhatsApp ${app.whatsapp}`);

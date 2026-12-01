@@ -11,4 +11,4 @@ export default async function Home() {
     .order('created_at', { ascending: false })
 
   return <HomeClient realProducts={products || []} />
-}
+} 
