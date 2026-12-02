@@ -7,5 +7,6 @@ export default async function MenPage() {
     .select("*, brands(name, location), specials(discount_percent)")
     .order("created_at", { ascending: false });
 
+  // NO NAVBAR HERE - it's in layout.tsx
   return <GenderShopClient gender="Men" realProducts={realProducts || []} />;
 }

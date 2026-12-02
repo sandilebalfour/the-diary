@@ -1,11 +1,11 @@
 "use client";
 import { useState } from "react";
 
+const GRADIENT = "linear-gradient(90deg, #FFCC2A 0%, #FF8C18 50%, #E5281E 100%)";
+
 export default function BrandsPage() {
   const [activeCategory, setActiveCategory] = useState("All");
   const [search, setSearch] = useState("");
-  const [openMenu, setOpenMenu] = useState<string | null>(null);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   const brands = [
     { name: "Soweto Street Co.", location: "Soweto", category: "Streetwear", desc: "Oversized tees, cargos and bold prints from the heart of Soweto.", special: "20% OFF THIS WEEK", products: "24 products", color: "bg-[#EDEAE3]" },
@@ -22,7 +22,6 @@ export default function BrandsPage() {
     { name: "Kasi Bujwa Co.", location: "Diepkloof", category: "Amabujwa", desc: "For the boys who grew up on the corner. Smart-casual kasi style.", special: "TRY & DECIDE", products: "17 products", color: "bg-[#E8E2D6]" },
   ];
 
-  const allBrands = brands.map(b => b.name);
   const categories = ["All", "Streetwear", "Amapiano", "Vintage", "Minimal", "Heritage", "Amapantsula", "Amabhinca", "Amabujwa"];
   const filteredBrands = brands.filter((b) => {
     const catMatch = activeCategory === "All" || b.category === activeCategory;
@@ -31,89 +30,31 @@ export default function BrandsPage() {
     return catMatch && searchMatch;
   });
 
+  const titleStyle = {
+    backgroundImage: GRADIENT,
+    WebkitBackgroundClip: "text" as const,
+    backgroundClip: "text" as const,
+    color: "transparent",
+    WebkitTextFillColor: "transparent" as const,
+  };
+
   return (
-    <main className="min-h-screen bg-[#F6F5F2] text-[#1C1C1A]">
-      <header className="sticky top-0 z-40 bg-[#F6F5F2]/95 backdrop-blur border-b border-[#E5E2DB]">
-        <div className="flex justify-between items-center px-4 sm:px-6 lg:px-12 py-3 max-w-[1400px] mx-auto gap-3">
-          <a href="/" className="text-xl sm:text-2xl font-black tracking-tighter shrink-0">THE DIARY</a>
-          <div className="hidden md:flex flex-1 max-w-[420px] mx-4">
-            <div className="flex w-full bg-white border border-[#E5E2DB] rounded-full overflow-hidden focus-within:border-black">
-              <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search brands, e.g. Pantsula, Soweto..." className="flex-1 px-4 py-2.5 text-sm outline-none bg-transparent min-w-0" />
-              {search && <button onClick={() => setSearch("")} className="px-3 text-[#8A857C] font-bold">✕</button>}
-              <span className="px-4 flex items-center text-sm">🔍</span>
-            </div>
-          </div>
-          <nav className="hidden lg:flex items-center gap-1 text-sm font-medium shrink-0">
-            <a href="/" className="px-3 py-2.5 rounded-full hover:bg-white">Home</a>
-            <div className="relative" onMouseEnter={() => setOpenMenu("shop")} onMouseLeave={() => setOpenMenu(null)}>
-              <button className={`px-3 py-2.5 rounded-full flex items-center gap-1 ${openMenu === "shop" ? "bg-[#1C1C1A] text-white" : "hover:bg-white"}`}>Shop <span className="text-xs">▾</span></button>
-              {openMenu === "shop" && (
-                <div className="absolute top-full left-0 mt-1 w-[420px] bg-white border border-[#E5E2DB] rounded-[20px] shadow-xl p-6 grid grid-cols-2 gap-6">
-                  <div>
-                    <p className="text-[11px] tracking-[0.15em] text-[#8A857C] font-bold mb-3">SHOP BY GENDER</p>
-                    <div className="flex flex-col gap-1">
-                      <a href="/men" className="px-3 py-2.5 rounded-xl hover:bg-[#F6F5F2] font-bold">Men →</a>
-                      <a href="/women" className="px-3 py-2.5 rounded-xl hover:bg-[#F6F5F2] font-bold">Women →</a>
-                      <a href="/kids" className="px-3 py-2.5 rounded-xl hover:bg-[#F6F5F2] font-bold">Kids →</a>
-                      <a href="/shop" className="px-3 py-2.5 rounded-xl hover:bg-[#F6F5F2] font-bold bg-black text-white">Shop All →</a>
-                    </div>
-                  </div>
-                  <div>
-                    <p className="text-[11px] tracking-[0.15em] text-[#8A857C] font-bold mb-3">CATEGORIES</p>
-                    <div className="flex flex-col gap-1">
-                      {["T-Shirts", "Hoodies", "Shoes", "Caps", "Accessories"].map((c) => (
-                        <a key={c} href="/shop" className="px-3 py-2 rounded-xl hover:bg-[#F6F5F2]">{c}</a>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              )}
-            </div>
-            <div className="relative" onMouseEnter={() => setOpenMenu("brands")} onMouseLeave={() => setOpenMenu(null)}>
-              <button className={`px-3 py-2.5 rounded-full flex items-center gap-1 ${openMenu === "brands" ? "bg-[#1C1C1A] text-white" : "hover:bg-white bg-white font-bold"}`}>Brands <span className="text-xs">▾</span></button>
-              {openMenu === "brands" && (
-                <div className="absolute top-full left-0 mt-1 w-[440px] bg-white border border-[#E5E2DB] rounded-[20px] shadow-xl p-6">
-                  <p className="text-[11px] tracking-[0.15em] text-[#8A857C] font-bold mb-3">ALL BRANDS • {allBrands.length}</p>
-                  <div className="grid grid-cols-2 gap-1">{allBrands.map((b) => (<button key={b} onClick={() => { setSearch(b); setOpenMenu(null); }} className="text-left px-3 py-2.5 rounded-xl hover:bg-[#F6F5F2] text-sm font-medium">{b}</button>))}</div>
-                </div>
-              )}
-            </div>
-            <a href="/shop" className="px-3 py-2.5 rounded-full hover:bg-white text-[#B91C1C] font-bold">On-Sale</a>
-            <a href="/shop" className="px-3 py-2.5 rounded-full hover:bg-white font-bold">Exclusives</a>
-            <a href="/about" className="px-3 py-2.5 rounded-full hover:bg-white">About</a>
-          </nav>
-          <div className="flex items-center gap-2 shrink-0">
-            <a href="/shop" className="hidden sm:block bg-[#1C1C1A] text-white px-4 py-2.5 rounded-full text-sm font-bold">Shop All</a>
-            <button onClick={() => setMobileMenuOpen(!mobileMenuOpen)} className="lg:hidden bg-white border border-[#E5E2DB] w-[44px] h-[44px] rounded-full font-bold">☰</button>
-          </div>
-        </div>
-        <div className="md:hidden px-4 pb-3">
-          <div className="flex w-full bg-white border border-[#E5E2DB] rounded-full overflow-hidden">
-            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search brands..." className="flex-1 px-4 py-3 text-sm outline-none bg-transparent min-w-0" />
-            {search && <button onClick={() => setSearch("")} className="px-3 font-bold text-[#8A857C]">✕</button>}
-            <span className="px-4 flex items-center">🔍</span>
-          </div>
-        </div>
-        {mobileMenuOpen && (
-          <div className="lg:hidden border-t border-[#E5E2DB] bg-white px-4 py-4 max-h-[70vh] overflow-y-auto">
-            <a href="/" className="block py-3 font-bold border-b border-[#F6F5F2]">Home</a>
-            <a href="/women" className="block py-3 font-bold border-b border-[#F6F5F2]">Shop Women →</a>
-            <a href="/men" className="block py-3 font-bold border-b border-[#F6F5F2]">Shop Men →</a>
-            <a href="/kids" className="block py-3 font-bold border-b border-[#F6F5F2]">Shop Kids →</a>
-            <a href="/shop" className="block py-3 font-bold border-b border-[#F6F5F2]">Shop All →</a>
-            <a href="/brands" className="block py-3 font-bold border-b border-[#F6F5F2]">Brands</a>
-            <a href="/shop" className="block py-3 font-bold text-[#B91C1C] border-b border-[#F6F5F2]">On-Sale</a>
-            <a href="/shop" className="block py-3 font-bold border-b border-[#F6F5F2]">Exclusives</a>
-            <a href="/about" className="block py-3 font-bold">About</a>
-          </div>
-        )}
-      </header>
+    <main className="min-h-screen bg-[#F6F5F2] text-[#1C1C1A] pt-[68px]">
+      {/* NO HEADER HERE - NAVBAR IS IN layout.tsx */}
 
       <section className="px-4 sm:px-6 lg:px-12 py-8 max-w-[1280px] mx-auto">
         <p className="text-[11px] tracking-[0.2em] text-[#8A857C]">THE DIARY • {filteredBrands.length} BRANDS SHOWING {search && `• "${search}"`}</p>
-        <h2 className="text-4xl sm:text-5xl font-black mt-3 leading-[0.95]">Meet the brands<br/>writing Joburg.</h2>
+        <h2 className="text-4xl sm:text-5xl font-black mt-3 leading-[0.95]" style={titleStyle}>Meet the brands<br />writing Joburg.</h2>
         <p className="mt-3 text-[#5A5A55] max-w-lg">From Amapiano to Amapantsula, Amabhinca to Amabujwa.</p>
-        <div className="flex gap-2 mt-6 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap">
+
+        {/* SEARCH - MOVED OUT OF HEADER, INTO PAGE */}
+        <div className="flex w-full bg-white border border-[#E5E2DB] rounded-full overflow-hidden focus-within:border-black mt-6">
+          <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search brands, e.g. Pantsula, Soweto..." className="flex-1 px-4 py-3.5 text-sm outline-none bg-transparent min-w-0 text-black placeholder:text-[#8A857C]" />
+          {search && <button onClick={() => setSearch("")} className="px-3 text-[#8A857C] font-bold">✕</button>}
+          <span className="px-4 flex items-center text-sm">🔍</span>
+        </div>
+
+        <div className="flex gap-2 mt-6 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap" style={{ scrollbarWidth: "none" }}>
           {categories.map((cat) => (<button key={cat} onClick={() => setActiveCategory(cat)} className={`whitespace-nowrap px-4 py-2.5 rounded-full text-sm font-medium border min-h-[44px] ${activeCategory === cat ? "bg-[#1C1C1A] text-white border-[#1C1C1A]" : "bg-white border-[#E5E2DB] text-[#5A5A55]"}`}>{cat}</button>))}
         </div>
       </section>
@@ -124,15 +65,22 @@ export default function BrandsPage() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {filteredBrands.map((b) => (
-              <div key={b.name} className="bg-white border border-[#E5E2DB] rounded-[20px] overflow-hidden flex flex-col">
+              <div key={b.name} className="bg-white border-2 border-[#E5E2DB] hover:border-[#FF8C18] hover:-translate-y-1 hover:shadow-xl transition-all rounded-[20px] overflow-hidden flex flex-col">
                 <div className={`${b.color} h-44 flex items-center justify-center`}><span className="text-2xl font-black text-[#5A5A55] text-center px-4">{b.name}</span></div>
-                <div className="p-5 flex flex-col flex-1"><p className="text-[11px] tracking-[0.15em] uppercase text-[#8A857C]">{b.category} • {b.location}</p><h3 className="font-bold text-xl mt-2">{b.name}</h3><p className="text-sm text-[#5A5A55] mt-1 flex-1">{b.desc}</p><p className="text-xs text-[#8A857C] mt-3">{b.products}</p><span className="inline-block self-start mt-2 bg-[#EDE6D6] text-[11px] font-bold px-3 py-1.5 rounded-full">{b.special}</span><a href="/shop" className="w-full mt-4 bg-[#1C1C1A] text-white py-3 rounded-full font-bold text-sm min-h-[48px] flex items-center justify-center">View Brand →</a></div>
+                <div className="p-5 flex flex-col flex-1"><p className="text-[11px] tracking-[0.15em] uppercase text-[#8A857C]">{b.category} • {b.location}</p><h3 className="font-bold text-xl mt-2">{b.name}</h3><p className="text-sm text-[#5A5A55] mt-1 flex-1">{b.desc}</p><p className="text-xs text-[#8A857C] mt-3">{b.products}</p><span className="inline-block self-start mt-2 text-[11px] font-bold px-3 py-1.5 rounded-full text-black" style={{ backgroundImage: GRADIENT }}>{b.special}</span><a href="/shop" className="w-full mt-4 bg-[#1C1C1A] text-white py-3 rounded-full font-bold text-sm min-h-[48px] flex items-center justify-center">View Brand →</a></div>
               </div>
             ))}
           </div>
         )}
       </section>
-      <footer className="px-4 py-6 text-center text-sm text-[#8A857C] border-t border-[#E5E2DB]">© 2026 THE DIARY — Johannesburg</footer>
+
+      <footer className="bg-white px-4 py-8 border-t border-[#E5E2DB]">
+        <div className="max-w-[1280px] mx-auto flex flex-col sm:flex-row justify-between gap-4 items-center">
+          <p className="text-2xl font-black tracking-tighter" style={titleStyle}>THE DIARY</p>
+          <p className="text-sm text-[#8A857C]">© 2026 THE DIARY — Johannesburg. Wear Your Story.</p>
+          <a href="/shop" className="px-5 py-3 rounded-full font-bold text-sm text-black" style={{ backgroundImage: GRADIENT }}>Shop All →</a>
+        </div>
+      </footer>
     </main>
   );
 }
