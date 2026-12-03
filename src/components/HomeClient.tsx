@@ -10,9 +10,9 @@ const GRADIENT = "linear-gradient(90deg, #FFCC2A 0%, #FF8C18 50%, #E5281E 100%)"
 export default function HomeClient({ realProducts }: { realProducts: any[] }) {
   const { addToCart } = useCart();
   const [currentFrame, setCurrentFrame] = useState(0);
-  const [showAllBrands, setShowAllBrands] = useState(false);
+  const [showAllStyles, setShowAllStyles] = useState(false);
   const [hoveredGender, setHoveredGender] = useState<string | null>(null);
-  const [hoveredBrand, setHoveredBrand] = useState<string | null>(null);
+  const [hoveredStyle, setHoveredStyle] = useState<string | null>(null);
   const [hoveredStory, setHoveredStory] = useState<string | null>(null);
   const [hoveredKasi, setHoveredKasi] = useState<string | null>(null);
   const [hoveredDeal, setHoveredDeal] = useState<string | null>(null);
@@ -39,19 +39,15 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
   const storiesRef = useRef<HTMLDivElement>(null);
   const shopRef = useRef<HTMLDivElement>(null);
 
-  const allBrands = [
-    { name: "Soweto Street Co.", tag: "SOWETO", desc: "Oversized tees, street fit" },
-    { name: "Yanos Fit", tag: "AMAPIANO", desc: "Two-piece sets, Yanos style" },
-    { name: "Pantsula King", tag: "AMAPANTSULA", desc: "Checked shirts, Converse" },
-    { name: "Kasi Kulture", tag: "KASI", desc: "Hoodies, caps, kasi flex" },
-    { name: "Vintage Plug", tag: "VINTAGE", desc: "One-of-one vintage finds" },
-    { name: "Maboneng Muse", tag: "MABONENG", desc: "Minimal, art, Maboneng" },
-    { name: "Heritage Threads", tag: "HERITAGE", desc: "Heritage prints" },
-    { name: "Spantsula Style", tag: "SPANTSULA", desc: "Bucket hats, dance ready" },
-    { name: "Bhinc'za Royal", tag: "AMABHINCA", desc: "Handmade beaded fits" },
-    { name: "Isgebengu", tag: "BEADED", desc: "Beaded belts + bracelets" },
-    { name: "Bujwa Boys", tag: "AMABUJWA", desc: "Bujwa crew, sweatshirts" },
-    { name: "Kasi Bujwa Co.", tag: "BUJWA", desc: "Carvella, kasi flex" },
+  // ============ SHOP BY STYLE - PICS AS BACKGROUND, BUJWA SHOWS TOP ============
+  const allStyles = [
+    { name: "Bujwa", tag: "BUJWA", desc: "Carvella, sweatshirts, kasi flex", slug: "bujwa", img: "/images/bujwa.jpg", pos: "center 10%" },
+    { name: "Pantsula", tag: "PANTSULA", desc: "Checked shirts, Converse, dance", slug: "pantsula", img: "/images/pantsula.jpg", pos: "center" },
+    { name: "Ama'Bhinca", tag: "AMA'BHINCA", desc: "Handmade, beaded, royal fits", slug: "amabhinca", img: "/images/amabhinca.jpg", pos: "center" },
+    { name: "Minimalist", tag: "MINIMAL", desc: "Clean, simple, Maboneng art", slug: "minimalist", img: "/images/minimalist.jpg", pos: "center" },
+    { name: "Vintage", tag: "VINTAGE", desc: "One-of-one, thrifted finds", slug: "vintage", img: "/images/vintage.jpg", pos: "center" },
+    { name: "Culture", tag: "CULTURE", desc: "Heritage prints, roots, pride", slug: "culture", img: "/images/culture.jpg", pos: "center" },
+    { name: "Hippy", tag: "HIPPY", desc: "Free, flowy, tie-dye, earthy", slug: "hippy", img: "/images/hippy.jpg", pos: "center" },
   ];
   const kasiList = [
     { name: "Soweto", short: "SOWETO", desc: "Pantsula, Yanos, Kasi Kulture", count: "48 items", color: "bg-[#EDEAE3]", hoverColor: "bg-[#D8CFC0]" },
@@ -63,30 +59,38 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
 
   const goToFrame = (index: number) => { const c = framesRef.current; if (!c) return; c.scrollTo({ left: index * c.clientWidth, behavior: "smooth" }); setCurrentFrame(index); };
   const onScrollFrames = () => { const c = framesRef.current; if (!c) return; setCurrentFrame(Math.round(c.scrollLeft / c.clientWidth)); };
-  const visibleBrands = showAllBrands ? allBrands : allBrands.slice(0, 4);
+  const visibleStyles = showAllStyles ? allStyles : allStyles.slice(0, 4);
   const scrollDownOne = () => { window.scrollBy({ top: window.innerHeight * 0.9, behavior: "smooth" }); };
   const gText = "bg-clip-text text-transparent";
 
   return (
     <main className="min-h-screen bg-[#F6F5F2] text-[#1C1C1A] pt-[68px]">
-      {/* NO HEADER HERE - IT'S IN layout.tsx */}
+      <style>{`
+        @keyframes heroZoomOut { from { transform: scale(1.25); } to { transform: scale(1); } }
+        .hero-zoom { animation: heroZoomOut 12s ease-in-out infinite alternate; transform-origin: center 45%; will-change: transform; }
+        @keyframes cardZoom { from { transform: scale(1.15); } to { transform: scale(1); } }
+        .card-zoom { animation: cardZoom 6s ease-out forwards; }
+      `}</style>
 
       <div ref={framesRef} onScroll={onScrollFrames} className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth h-[92vh] bg-[#F6F5F2]" style={{ scrollbarWidth: "none" }}>
-        <section className="w-full shrink-0 snap-start snap-always flex flex-col justify-between px-4 sm:px-6 lg:px-12 pt-8 pb-6">
-          <div className="max-w-[1400px] w-full mx-auto">
-            <p className="text-[11px] tracking-[0.25em] text-[#8A857C]">JOHANNESBURG • THE DIARY • 01 / 02</p>
+        <section className="w-full shrink-0 snap-start snap-always relative flex flex-col justify-between px-4 sm:px-6 lg:px-12 pt-8 pb-6 overflow-hidden">
+          <img src="/images/hero.jpg" alt="Wear Your Story" className="hero-zoom absolute inset-0 w-full h-full object-cover" style={{ objectPosition: "center 45%" }} />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/10" />
+          <div className="relative max-w-[1400px] w-full mx-auto">
+            <p className="text-[11px] tracking-[0.25em] text-white/80">JOHANNESBURG • THE DIARY • 01 / 02</p>
             <h1 className={`text-[52px] leading-[0.92] sm:text-7xl lg:text-[96px] font-black tracking-tighter mt-4 ${gText}`} style={{ backgroundImage: GRADIENT }}>Wear Your<br/>Story.</h1>
-            <p className="text-[#5A5A55] mt-4 max-w-md text-base sm:text-lg">The best local brands. One diary. From Amapiano to Amapantsula, Amabhinca to Amabujwa.</p>
+            <p className="text-white/90 mt-4 max-w-md text-base sm:text-lg">The best local brands. One diary. From Amapiano to Amapantsula, Amabhinca to Amabujwa.</p>
             <div className="flex flex-col sm:flex-row gap-3 mt-7">
               <a href="/shop" className="flex-1 sm:flex-none bg-black text-white px-8 py-4 rounded-full font-bold min-h-[56px] flex items-center justify-center hover:scale-[1.03] transition">SHOP ALL</a>
               <a href="/brands" className="flex-1 sm:flex-none bg-white border border-black px-8 py-4 rounded-full font-bold min-h-[56px] flex items-center justify-center hover:bg-black hover:text-white transition">Browse Brands</a>
             </div>
           </div>
-          <div className="max-w-[1400px] w-full mx-auto flex justify-between items-end mt-8">
+          <div className="relative max-w-[1400px] w-full mx-auto flex justify-between items-end mt-8">
             <div className="flex gap-2"><span className="h-[6px] rounded-full transition-all" style={currentFrame === 0 ? { width: 32, backgroundImage: GRADIENT } : { width: 12, background: "#D1CDC5" }}></span><span className="h-[6px] rounded-full transition-all" style={currentFrame === 1 ? { width: 32, backgroundImage: GRADIENT } : { width: 12, background: "#D1CDC5" }}></span></div>
-            <div className="flex flex-col items-center gap-2"><p className="text-[11px] tracking-[0.2em] text-[#8A857C]">SWIPE → STORIES</p><button onClick={() => goToFrame(1)} className="w-[64px] h-[64px] rounded-full bg-black text-white flex items-center justify-center text-2xl animate-pulse hover:scale-110 transition">→</button></div>
+            <div className="flex flex-col items-center gap-2"><p className="text-[11px] tracking-[0.2em] text-white/80">SWIPE → STORIES</p><button onClick={() => goToFrame(1)} className="w-[64px] h-[64px] rounded-full bg-black text-white flex items-center justify-center text-2xl animate-pulse hover:scale-110 transition">→</button></div>
           </div>
         </section>
+
         <section className="w-full shrink-0 snap-start snap-always bg-white border-l border-[#E5E2DB] flex flex-col overflow-hidden">
           <div className="shrink-0 px-4 sm:px-6 lg:px-12 pt-6">
             <div className="max-w-[1400px] mx-auto flex justify-between items-start gap-4">
@@ -128,29 +132,56 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
           <p className="text-[11px] tracking-[0.25em] text-[#8A857C]">SHOP • 01</p>
           <h2 className="text-4xl sm:text-6xl font-black tracking-tighter leading-[0.95] mt-2">Shop By<br/>Gender.</h2>
           <p className="text-[#5A5A55] mt-2">Tap to open Women, Men or Kids page.</p>
+
           <a href="/women" onMouseEnter={() => setHoveredGender("Women")} onMouseLeave={() => setHoveredGender(null)} className={`group block w-full mt-6 text-left rounded-[20px] overflow-hidden border-2 transition-all duration-300 ${hoveredGender === "Women" ? "-translate-y-1 shadow-xl" : "border-[#E5E2DB]"}`} style={hoveredGender === "Women" ? { borderColor: "#FF8C18", boxShadow: "0 0 0 3px #FFCC2A" } : {}}>
-            <div className={`h-[150px] sm:h-[190px] flex flex-col justify-between p-5 transition-colors ${hoveredGender === "Women" ? "bg-[#D8CFC0]" : "bg-[#EDEAE3]"}`}><div className="flex justify-between items-start"><span className="bg-white text-[11px] font-bold px-3 py-1.5 rounded-full">WOMEN • 120+ ITEMS</span><span className={`w-[48px] h-[48px] rounded-full flex items-center justify-center text-lg transition-all duration-300 ${hoveredGender === "Women" ? "text-black scale-110 rotate-[-45deg]" : "bg-white border border-black"}`} style={hoveredGender === "Women" ? { backgroundImage: GRADIENT } : {}}>→</span></div><div><h3 className="text-3xl sm:text-5xl font-black tracking-tighter leading-none">WOMEN</h3><p className="text-sm mt-1 text-[#5A5A55]">Yanos • Bhinc'za • Heritage • Maboneng</p></div></div>
+            <div className={`relative h-[150px] sm:h-[190px] flex flex-col justify-between p-5 overflow-hidden`}>
+              <img src="/images/women.jpg" alt="Women" className="card-zoom absolute inset-0 w-full h-full object-cover object-center" />
+              <div className="absolute inset-0 bg-black/20" />
+              <div className="relative flex justify-between items-start"><span className="bg-white text-[11px] font-bold px-3 py-1.5 rounded-full">WOMEN • 120+ ITEMS</span><span className={`w-[48px] h-[48px] rounded-full flex items-center justify-center text-lg transition-all duration-300 ${hoveredGender === "Women" ? "text-black scale-110 rotate-[-45deg]" : "bg-white border border-black"}`} style={hoveredGender === "Women" ? { backgroundImage: GRADIENT } : {}}>→</span></div>
+              <div className="relative"><h3 className="text-3xl sm:text-5xl font-black tracking-tighter leading-none text-white drop-shadow">WOMEN</h3><p className="text-sm mt-1 text-white/90">Yanos • Bhinc&apos;za • Heritage • Maboneng</p></div>
+            </div>
           </a>
+
           <div className="flex gap-3 mt-3">
-            <a href="/men" onMouseEnter={() => setHoveredGender("Men")} onMouseLeave={() => setHoveredGender(null)} className={`group flex-1 text-left rounded-[20px] overflow-hidden border-2 transition-all duration-300 ${hoveredGender === "Men" ? "-translate-y-1 shadow-xl scale-[1.01]" : "border-[#E5E2DB]"}`} style={hoveredGender === "Men" ? { borderColor: "#FF8C18", boxShadow: "0 0 0 3px #FFCC2A" } : {}}><div className={`h-[180px] sm:h-[210px] flex flex-col justify-between p-4 sm:p-5 transition-colors ${hoveredGender === "Men" ? "bg-[#D1CDC5]" : "bg-[#E8E2D6]"}`}><div className="flex justify-between items-start"><span className="bg-white text-black text-[11px] font-bold px-3 py-1.5 rounded-full">MEN</span><span className={`w-[40px] h-[40px] rounded-full flex items-center justify-center transition-all duration-300 ${hoveredGender === "Men" ? "text-black scale-110 rotate-[-45deg]" : "bg-white text-black border border-black"}`} style={hoveredGender === "Men" ? { backgroundImage: GRADIENT } : {}}>→</span></div><div><h3 className="text-3xl sm:text-4xl font-black tracking-tighter leading-none text-black">MEN</h3><p className="text-sm mt-1 text-[#5A5A55]">Pantsula • Bujwa<br/>Soweto • Kasi</p></div></div></a>
-            <a href="/kids" onMouseEnter={() => setHoveredGender("Kids")} onMouseLeave={() => setHoveredGender(null)} className={`group flex-1 text-left rounded-[20px] overflow-hidden border-2 transition-all duration-300 ${hoveredGender === "Kids" ? "-translate-y-1 shadow-xl scale-[1.01]" : "border-[#E5E2DB]"}`} style={hoveredGender === "Kids" ? { borderColor: "#FF8C18", boxShadow: "0 0 0 3px #FFCC2A" } : {}}><div className={`h-[180px] sm:h-[210px] flex flex-col justify-between p-4 sm:p-5 transition-colors ${hoveredGender === "Kids" ? "bg-[#D8CFC0]" : "bg-[#F0EDE8]"}`}><div className="flex justify-between items-start"><span className="bg-white text-[11px] font-bold px-3 py-1.5 rounded-full">KIDS • NEW</span><span className={`w-[40px] h-[40px] rounded-full flex items-center justify-center transition-all duration-300 ${hoveredGender === "Kids" ? "text-black scale-110 rotate-[-45deg]" : "bg-white border border-black"}`} style={hoveredGender === "Kids" ? { backgroundImage: GRADIENT } : {}}>→</span></div><div><h3 className="text-3xl sm:text-4xl font-black tracking-tighter leading-none">KIDS</h3><p className="text-sm mt-1 text-[#5A5A55]">Mini Pantsula<br/>Mini Yanos</p></div></div></a>
+            <a href="/men" onMouseEnter={() => setHoveredGender("Men")} onMouseLeave={() => setHoveredGender(null)} className={`group flex-1 text-left rounded-[20px] overflow-hidden border-2 transition-all duration-300 ${hoveredGender === "Men" ? "-translate-y-1 shadow-xl scale-[1.01]" : "border-[#E5E2DB]"}`} style={hoveredGender === "Men" ? { borderColor: "#FF8C18", boxShadow: "0 0 0 3px #FFCC2A" } : {}}>
+              <div className={`relative h-[180px] sm:h-[210px] flex flex-col justify-between p-4 sm:p-5 overflow-hidden`}>
+                <img src="/images/men.jpg" alt="Men" className="card-zoom absolute inset-0 w-full h-full object-cover object-center" />
+                <div className="absolute inset-0 bg-black/20" />
+                <div className="relative flex justify-between items-start"><span className="bg-white text-black text-[11px] font-bold px-3 py-1.5 rounded-full">MEN</span><span className={`w-[40px] h-[40px] rounded-full flex items-center justify-center transition-all duration-300 ${hoveredGender === "Men" ? "text-black scale-110 rotate-[-45deg]" : "bg-white text-black border border-black"}`} style={hoveredGender === "Men" ? { backgroundImage: GRADIENT } : {}}>→</span></div>
+                <div className="relative"><h3 className="text-3xl sm:text-4xl font-black tracking-tighter leading-none text-white drop-shadow">MEN</h3><p className="text-sm mt-1 text-white/90">Pantsula • Bujwa<br/>Soweto • Kasi</p></div>
+              </div>
+            </a>
+            <a href="/kids" onMouseEnter={() => setHoveredGender("Kids")} onMouseLeave={() => setHoveredGender(null)} className={`group flex-1 text-left rounded-[20px] overflow-hidden border-2 transition-all duration-300 ${hoveredGender === "Kids" ? "-translate-y-1 shadow-xl scale-[1.01]" : "border-[#E5E2DB]"}`} style={hoveredGender === "Kids" ? { borderColor: "#FF8C18", boxShadow: "0 0 0 3px #FFCC2A" } : {}}>
+              <div className={`relative h-[180px] sm:h-[210px] flex flex-col justify-between p-4 sm:p-5 overflow-hidden`}>
+                <img src="/images/kids.jpg" alt="Kids" className="card-zoom absolute inset-0 w-full h-full object-cover object-center" />
+                <div className="absolute inset-0 bg-black/20" />
+                <div className="relative flex justify-between items-start"><span className="bg-white text-[11px] font-bold px-3 py-1.5 rounded-full">KIDS • NEW</span><span className={`w-[40px] h-[40px] rounded-full flex items-center justify-center transition-all duration-300 ${hoveredGender === "Kids" ? "text-black scale-110 rotate-[-45deg]" : "bg-white border border-black"}`} style={hoveredGender === "Kids" ? { backgroundImage: GRADIENT } : {}}>→</span></div>
+                <div className="relative"><h3 className="text-3xl sm:text-4xl font-black tracking-tighter leading-none text-white drop-shadow">KIDS</h3><p className="text-sm mt-1 text-white/90">Mini Pantsula<br/>Mini Yanos</p></div>
+              </div>
+            </a>
           </div>
+
+          {/* ============ SHOP BY STYLE - NO TOP-LEFT TEXT, ONLY BOTTOM ============ */}
           <div className="mt-10">
-            <div className="flex justify-between items-end"><div><p className="text-[11px] tracking-[0.25em] text-[#8A857C]">SHOP • 02</p><h3 className="text-3xl sm:text-4xl font-black tracking-tighter mt-1">Shop By Brands.</h3></div><button onClick={() => setShowAllBrands(!showAllBrands)} className="shrink-0 border border-black px-4 py-2.5 rounded-full text-sm font-bold bg-white hover:bg-black hover:text-white transition">{showAllBrands ? "Show Less ↑" : `Show More (${allBrands.length}) ↓`}</button></div>
-            <p className="text-[#5A5A55] text-sm mt-1">Tap a brand to shop it on the Shop page.</p>
+            <div className="flex justify-between items-end"><div><p className="text-[11px] tracking-[0.25em] text-[#8A857C]">SHOP • 02</p><h3 className="text-3xl sm:text-4xl font-black tracking-tighter mt-1">Shop By Style.</h3></div><button onClick={() => setShowAllStyles(!showAllStyles)} className="shrink-0 border border-black px-4 py-2.5 rounded-full text-sm font-bold bg-white hover:bg-black hover:text-white transition">{showAllStyles ? "Show Less ↑" : `Show More (${allStyles.length}) ↓`}</button></div>
+            <p className="text-[#5A5A55] text-sm mt-1">Tap your style to shop it.</p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
-              {visibleBrands.map((b, i) => (
-                <a key={b.name} href="/shop" onMouseEnter={() => setHoveredBrand(b.name)} onMouseLeave={() => setHoveredBrand(null)} className={`group text-left rounded-[20px] border-2 p-4 h-[140px] sm:h-[160px] flex flex-col justify-between transition-all duration-300 relative overflow-hidden ${hoveredBrand === b.name ? "bg-black text-white -translate-y-1 shadow-xl scale-[1.02]" : "border-[#E5E2DB] bg-[#F6F5F2]"}`} style={hoveredBrand === b.name ? { borderColor: "#FF8C18", boxShadow: "0 0 0 3px #FFCC2A" } : {}}>
-                  <div className="flex justify-between items-start"><span className={`text-[10px] font-bold px-2.5 py-1 rounded-full ${hoveredBrand === b.name ? "bg-white text-black" : "bg-white border border-[#E5E2DB] text-black"}`}>{b.tag}</span><span className="text-xs font-bold">{String(i + 1).padStart(2, "0")}</span></div>
-                  <div><h4 className="font-black text-lg leading-tight">{b.name}</h4><p className={`text-xs mt-1 ${hoveredBrand === b.name ? "text-white font-bold" : "text-[#8A857C]"}`}>{hoveredBrand === b.name ? `${b.desc} • View →` : "Tap to shop →"}</p></div>
+              {visibleStyles.map((s) => (
+                <a key={s.name} href={`/shop?style=${s.slug}`} onMouseEnter={() => setHoveredStyle(s.name)} onMouseLeave={() => setHoveredStyle(null)} className={`group text-left rounded-[20px] border-2 overflow-hidden h-[170px] sm:h-[190px] flex flex-col justify-end transition-all duration-300 relative ${hoveredStyle === s.name ? "-translate-y-1 shadow-xl scale-[1.02]" : "border-[#E5E2DB]"}`} style={hoveredStyle === s.name ? { borderColor: "#FF8C18", boxShadow: "0 0 0 3px #FFCC2A" } : {}}>
+                  {/* BACKGROUND PIC - Bujwa shows top */}
+                  <img src={s.img} alt={s.name} className="card-zoom absolute inset-0 w-full h-full object-cover" style={{ objectPosition: s.pos }} />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/0" />
+                  {/* BOTTOM ONLY - NO TOP-LEFT TEXT */}
+                  <div className="relative p-4"><h4 className="font-black text-[22px] leading-tight text-white drop-shadow">{s.name}</h4><p className="text-xs mt-1 leading-snug text-white/90">{hoveredStyle === s.name ? `${s.desc} • View →` : s.desc}</p></div>
                 </a>
               ))}
             </div>
-            {!showAllBrands && <button onClick={() => setShowAllBrands(true)} className="w-full mt-3 border border-dashed border-black rounded-[20px] py-4 font-bold text-sm bg-white hover:bg-black hover:text-white transition">+ Show {allBrands.length - 4} More Brands ↓</button>}
+            {!showAllStyles && <button onClick={() => setShowAllStyles(true)} className="w-full mt-3 border border-dashed border-black rounded-[20px] py-4 font-bold text-sm bg-white hover:bg-black hover:text-white transition">+ Show {allStyles.length - 4} More Styles ↓</button>}
           </div>
+
           <div className="mt-10">
             <p className="text-[11px] tracking-[0.25em] text-[#8A857C]">SHOP • 03</p>
-            <h3 className="text-3xl sm:text-4xl font-black tracking-tighter mt-1 leading-[0.95]">Shop By Kasi.</h3>
+            <h3 className="text-3xl sm:text-4xl font-black tracking-tighter mt-1">Shop By Kasi.</h3>
             <p className="text-[#5A5A55] text-sm mt-1">Tap your kasi to shop it.</p>
             <div className="flex gap-3 mt-5 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-5 sm:overflow-visible snap-x snap-mandatory" style={{ scrollbarWidth: "none" }}>
               {kasiList.map((k) => (
@@ -197,7 +228,6 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
 
       {showSignup && (<div className="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center p-0 sm:p-4" onClick={() => setShowSignup(false)}><div className="bg-white text-black w-full max-w-[520px] rounded-t-[24px] sm:rounded-[24px] p-5 max-h-[90vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}><div className="flex justify-between items-start"><div><h3 className="text-2xl font-black tracking-tighter">Signup Brand.</h3><p className="text-sm text-[#5A5A55] mt-1">We sell for you. You drop at rank.</p></div><button onClick={() => setShowSignup(false)} className="w-[40px] h-[40px] rounded-full bg-black text-white shrink-0">✕</button></div><div className="mt-5 space-y-3"><input value={brandForm.brand_name} onChange={(e) => setBrandForm({ ...brandForm, brand_name: e.target.value })} placeholder="Brand name * e.g. Soweto Street Co." className="w-full border border-[#E5E2DB] rounded-[14px] px-4 py-3.5 outline-none focus:border-black" /><input value={brandForm.owner_name} onChange={(e) => setBrandForm({ ...brandForm, owner_name: e.target.value })} placeholder="Your name *" className="w-full border border-[#E5E2DB] rounded-[14px] px-4 py-3.5 outline-none focus:border-black" /><input value={brandForm.whatsapp} onChange={(e) => setBrandForm({ ...brandForm, whatsapp: e.target.value })} placeholder="WhatsApp number * e.g. 076 123 4567" className="w-full border border-[#E5E2DB] rounded-[14px] px-4 py-3.5 outline-none focus:border-black" /><input value={brandForm.instagram} onChange={(e) => setBrandForm({ ...brandForm, instagram: e.target.value })} placeholder="Instagram @handle" className="w-full border border-[#E5E2DB] rounded-[14px] px-4 py-3.5 outline-none focus:border-black" /><select value={brandForm.kasi} onChange={(e) => setBrandForm({ ...brandForm, kasi: e.target.value })} className="w-full border border-[#E5E2DB] rounded-[14px] px-4 py-3.5 bg-white">{BRAND_KASIS.map((k) => <option key={k}>{k}</option>)}</select><div><p className="font-bold text-sm">What do you sell? * <span className="font-normal text-[#8A857C]">Tap all that apply</span></p><p className="text-xs text-[#8A857C] mt-1">{brandForm.category.length > 0 ? `Selected: ${brandForm.category.join(", ")}` : "Pick at least 1"}</p><div className="flex flex-wrap gap-2 mt-2">{CATEGORIES.map((cat) => { const selected = brandForm.category.includes(cat); return (<button key={cat} type="button" onClick={() => toggleCategory(cat)} className={`px-4 py-2.5 rounded-full text-sm font-bold border transition ${selected ? "bg-black text-white border-black" : "bg-white text-black border-[#E5E2DB]"}`}>{selected ? "✓ " : "+ "}{cat}</button>); })}</div></div><textarea value={brandForm.about} onChange={(e) => setBrandForm({ ...brandForm, about: e.target.value })} placeholder="Tell us about your brand in 2 lines..." rows={3} className="w-full border border-[#E5E2DB] rounded-[14px] px-4 py-3.5 outline-none focus:border-black resize-none" /><button onClick={handleBrandSubmit} disabled={submittingBrand} className="w-full bg-black text-white py-4 rounded-full font-bold min-h-[56px] disabled:opacity-50">{submittingBrand ? "Submitting..." : `Submit Brand → ${brandForm.category.length > 0 ? `(${brandForm.category.length} categories)` : ""}`}</button></div></div></div>)}
 
-      {/* BOTTOM MOBILE NAV - kept, uses global cart via Navbar */}
       <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-[#E5E2DB] flex justify-around py-2 pb-[env(safe-area-inset-bottom)]">
         <a href="/" className="flex flex-col items-center px-4 py-1 min-w-[64px]"><span className="text-lg">🏠</span><span className="text-[11px] font-bold">Home</span></a>
         <a href="/shop" className="flex flex-col items-center px-6 py-2 min-w-[64px] bg-black text-white rounded-full -mt-4 shadow-lg"><span className="text-lg">🛍️</span><span className="text-[11px] font-bold">Shop</span></a>
