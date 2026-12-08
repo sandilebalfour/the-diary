@@ -7,6 +7,26 @@ import BookLookbook from "@/components/BookLookbook";
 
 const GRADIENT = "linear-gradient(90deg, #FFCC2A 0%, #FF8C18 50%, #E5281E 100%)";
 
+// ===== BACK TO TOP =====
+function BackToTop() {
+  const [show, setShow] = useState(false);
+  useEffect(() => {
+    const onScroll = () => setShow(window.scrollY > 600);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  if (!show) return null;
+  return (
+    <button
+      onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+      aria-label="Back to top"
+      className="fixed bottom-24 md:bottom-5 right-4 md:right-5 z-50 flex h-12 w-12 items-center justify-center rounded-full bg-black text-[20px] font-black text-white shadow-xl transition-all hover:-translate-y-1 hover:scale-105"
+    >
+      ↑
+    </button>
+  );
+}
+
 export default function HomeClient({ realProducts }: { realProducts: any[] }) {
   const { addToCart } = useCart();
   const [currentFrame, setCurrentFrame] = useState(0);
@@ -39,7 +59,6 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
   const storiesRef = useRef<HTMLDivElement>(null);
   const shopRef = useRef<HTMLDivElement>(null);
 
-  // ============ SHOP BY STYLE - PICS AS BACKGROUND, BUJWA SHOWS TOP ============
   const allStyles = [
     { name: "Bujwa", tag: "BUJWA", desc: "Carvella, sweatshirts, kasi flex", slug: "bujwa", img: "/images/bujwa.jpg", pos: "center 10%" },
     { name: "Pantsula", tag: "PANTSULA", desc: "Checked shirts, Converse, dance", slug: "pantsula", img: "/images/pantsula.jpg", pos: "center" },
@@ -60,11 +79,10 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
   const goToFrame = (index: number) => { const c = framesRef.current; if (!c) return; c.scrollTo({ left: index * c.clientWidth, behavior: "smooth" }); setCurrentFrame(index); };
   const onScrollFrames = () => { const c = framesRef.current; if (!c) return; setCurrentFrame(Math.round(c.scrollLeft / c.clientWidth)); };
   const visibleStyles = showAllStyles ? allStyles : allStyles.slice(0, 4);
-  const scrollDownOne = () => { window.scrollBy({ top: window.innerHeight * 0.9, behavior: "smooth" }); };
   const gText = "bg-clip-text text-transparent";
 
   return (
-    <main className="min-h-screen bg-[#F6F5F2] text-[#1C1C1A] pt-[68px]">
+    <main className="min-h-screen bg-[#FFF1E0] text-[#1C1C1A] pt-[68px]">
       <style>{`
         @keyframes heroZoomOut { from { transform: scale(1.25); } to { transform: scale(1); } }
         .hero-zoom { animation: heroZoomOut 12s ease-in-out infinite alternate; transform-origin: center 45%; will-change: transform; }
@@ -72,7 +90,7 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
         .card-zoom { animation: cardZoom 6s ease-out forwards; }
       `}</style>
 
-      <div ref={framesRef} onScroll={onScrollFrames} className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth h-[92vh] bg-[#F6F5F2]" style={{ scrollbarWidth: "none" }}>
+      <div ref={framesRef} onScroll={onScrollFrames} className="flex overflow-x-auto snap-x snap-mandatory scroll-smooth h-[92vh] bg-[#FFF1E0]" style={{ scrollbarWidth: "none" }}>
         <section className="w-full shrink-0 snap-start snap-always relative flex flex-col justify-between px-4 sm:px-6 lg:px-12 pt-8 pb-6 overflow-hidden">
           <img src="/images/hero.jpg" alt="Wear Your Story" className="hero-zoom absolute inset-0 w-full h-full object-cover" style={{ objectPosition: "center 45%" }} />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/10" />
@@ -107,7 +125,7 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
                 { title: "Bhinc'za Royal", brand: "Bhinc'za Royal • Durban", tag: "AMABHINCA", color: "bg-[#EDEAE3]", preview: "Handmade, beaded, royal. 30s" },
                 { title: "Bujwa Boys", brand: "Bujwa Boys • Soweto", tag: "AMABUJWA", color: "bg-[#E8E2D6]", preview: "Bujwa crew, street flex. 50s" },
               ].map((s) => (
-                <div key={s.title} onMouseEnter={() => setHoveredStory(s.title)} onMouseLeave={() => setHoveredStory(null)} className={`group shrink-0 w-[80vw] max-w-[320px] snap-start bg-[#F6F5F2] border-2 rounded-[24px] overflow-hidden flex flex-col cursor-pointer transition-all duration-300 ${hoveredStory === s.title ? "shadow-xl -translate-y-1 scale-[1.02]" : "border-[#E5E2DB]"}`} style={hoveredStory === s.title ? { borderColor: "#FF8C18", boxShadow: "0 0 0 3px #FFCC2A, 0 20px 40px rgba(229,40,30,0.15)" } : {}}>
+                <div key={s.title} onMouseEnter={() => setHoveredStory(s.title)} onMouseLeave={() => setHoveredStory(null)} className={`group shrink-0 w-[80vw] max-w-[320px] snap-start bg-[#FFF1E0] border-2 rounded-[24px] overflow-hidden flex flex-col cursor-pointer transition-all duration-300 ${hoveredStory === s.title ? "shadow-xl -translate-y-1 scale-[1.02]" : "border-[#E5E2DB]"}`} style={hoveredStory === s.title ? { borderColor: "#FF8C18", boxShadow: "0 0 0 3px #FFCC2A, 0 20px 40px rgba(229,40,30,0.15)" } : {}}>
                   <div className={`${s.color} h-[260px] flex flex-col justify-between p-4 relative overflow-hidden`}>
                     <div className="flex justify-between items-start"><span className="bg-white text-[11px] font-bold px-3 py-1.5 rounded-full">{s.tag}</span><span className="bg-black text-white text-[11px] font-bold px-2.5 py-1.5 rounded-full">▶ 0:45</span></div>
                     <div className={`absolute inset-0 bg-black/70 flex flex-col items-center justify-center gap-2 transition-opacity duration-300 ${hoveredStory === s.title ? "opacity-100" : "opacity-0 pointer-events-none"}`}><span className="w-[72px] h-[72px] rounded-full bg-white text-black flex items-center justify-center text-2xl">▶</span><p className="text-white font-bold text-sm">Watch Now</p><p className="text-white/70 text-xs px-6 text-center">{s.preview}</p></div>
@@ -124,10 +142,7 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
         </section>
       </div>
 
-      <div className="flex justify-center py-3"><button onClick={scrollDownOne} className="flex flex-col items-center gap-1 group cursor-pointer"><span className="text-[11px] tracking-[0.2em] text-[#8A857C] font-bold group-hover:text-black">SCROLL DOWN • SHOP</span><span className="w-[40px] h-[40px] rounded-full bg-black text-white flex items-center justify-center animate-bounce group-hover:scale-110 transition">↓</span></button></div>
-      <div className="h-[3px] w-full" style={{ backgroundImage: GRADIENT }} />
-
-      <div ref={shopRef} className="bg-white px-4 sm:px-6 lg:px-12 py-8 sm:py-12 scroll-mt-[70px]">
+      <div ref={shopRef} className="bg-[#FFF1E0] px-4 sm:px-6 lg:px-12 py-8 sm:py-12 scroll-mt-[70px]">
         <div className="max-w-[1400px] mx-auto">
           <p className="text-[11px] tracking-[0.25em] text-[#8A857C]">SHOP • 01</p>
           <h2 className="text-4xl sm:text-6xl font-black tracking-tighter leading-[0.95] mt-2">Shop By<br/>Gender.</h2>
@@ -161,17 +176,14 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
             </a>
           </div>
 
-          {/* ============ SHOP BY STYLE - NO TOP-LEFT TEXT, ONLY BOTTOM ============ */}
           <div className="mt-10">
             <div className="flex justify-between items-end"><div><p className="text-[11px] tracking-[0.25em] text-[#8A857C]">SHOP • 02</p><h3 className="text-3xl sm:text-4xl font-black tracking-tighter mt-1">Shop By Style.</h3></div><button onClick={() => setShowAllStyles(!showAllStyles)} className="shrink-0 border border-black px-4 py-2.5 rounded-full text-sm font-bold bg-white hover:bg-black hover:text-white transition">{showAllStyles ? "Show Less ↑" : `Show More (${allStyles.length}) ↓`}</button></div>
             <p className="text-[#5A5A55] text-sm mt-1">Tap your style to shop it.</p>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-5">
               {visibleStyles.map((s) => (
                 <a key={s.name} href={`/shop?style=${s.slug}`} onMouseEnter={() => setHoveredStyle(s.name)} onMouseLeave={() => setHoveredStyle(null)} className={`group text-left rounded-[20px] border-2 overflow-hidden h-[170px] sm:h-[190px] flex flex-col justify-end transition-all duration-300 relative ${hoveredStyle === s.name ? "-translate-y-1 shadow-xl scale-[1.02]" : "border-[#E5E2DB]"}`} style={hoveredStyle === s.name ? { borderColor: "#FF8C18", boxShadow: "0 0 0 3px #FFCC2A" } : {}}>
-                  {/* BACKGROUND PIC - Bujwa shows top */}
                   <img src={s.img} alt={s.name} className="card-zoom absolute inset-0 w-full h-full object-cover" style={{ objectPosition: s.pos }} />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-black/0" />
-                  {/* BOTTOM ONLY - NO TOP-LEFT TEXT */}
                   <div className="relative p-4"><h4 className="font-black text-[22px] leading-tight text-white drop-shadow">{s.name}</h4><p className="text-xs mt-1 leading-snug text-white/90">{hoveredStyle === s.name ? `${s.desc} • View →` : s.desc}</p></div>
                 </a>
               ))}
@@ -185,9 +197,11 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
             <p className="text-[#5A5A55] text-sm mt-1">Tap your kasi to shop it.</p>
             <div className="flex gap-3 mt-5 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-5 sm:overflow-visible snap-x snap-mandatory" style={{ scrollbarWidth: "none" }}>
               {kasiList.map((k) => (
-                <a key={k.name} href="/shop" onMouseEnter={() => setHoveredKasi(k.name)} onMouseLeave={() => setHoveredKasi(null)} className={`group shrink-0 w-[150px] sm:w-auto snap-start text-left rounded-[20px] border-2 p-4 h-[160px] sm:h-[180px] flex flex-col justify-between transition-all duration-300 ${hoveredKasi === k.name ? "-translate-y-1 shadow-xl scale-[1.02]" : "border-[#E5E2DB]"} ${hoveredKasi === k.name ? k.hoverColor : k.color}`} style={hoveredKasi === k.name ? { borderColor: "#FF8C18", boxShadow: "0 0 0 3px #FFCC2A" } : {}}>
-                  <div className="flex justify-between items-start"><span className="bg-white text-[10px] font-bold px-2.5 py-1 rounded-full">{k.short}</span><span className={`w-[36px] h-[36px] rounded-full flex items-center justify-center font-bold transition-all duration-300 ${hoveredKasi === k.name ? "text-black scale-110 rotate-[-45deg]" : "bg-white border border-black"}`} style={hoveredKasi === k.name ? { backgroundImage: GRADIENT } : {}}>→</span></div>
-                  <div><h4 className="font-black text-2xl leading-none">{k.name}</h4><p className="text-xs mt-2 text-[#5A5A55] leading-snug">{k.desc}</p><p className="text-[11px] font-bold mt-2">{k.count} • Tap to shop</p></div>
+                <a key={k.name} href="/shop" onMouseEnter={() => setHoveredKasi(k.name)} onMouseLeave={() => setHoveredKasi(null)} className={`group shrink-0 w-[150px] sm:w-auto snap-start text-left rounded-[20px] border-2 overflow-hidden h-[160px] sm:h-[180px] flex flex-col justify-between transition-all duration-300 relative ${hoveredKasi === k.name ? "-translate-y-1 shadow-xl scale-[1.02]" : "border-[#E5E2DB]"}`} style={hoveredKasi === k.name ? { borderColor: "#FF8C18", boxShadow: "0 0 0 3px #FFCC2A" } : {}}>
+                  <img src="/images/kasi-signs.jpg" alt={`${k.name} kasi signs`} className="card-zoom absolute inset-0 w-full h-full object-cover object-center" />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/10" />
+                  <div className="relative flex justify-between items-start p-4 pb-0"><span className="bg-white text-[10px] font-bold px-2.5 py-1 rounded-full">{k.short}</span><span className={`w-[36px] h-[36px] rounded-full flex items-center justify-center font-bold transition-all duration-300 ${hoveredKasi === k.name ? "text-black scale-110 rotate-[-45deg]" : "bg-white border border-black"}`} style={hoveredKasi === k.name ? { backgroundImage: GRADIENT } : {}}>→</span></div>
+                  <div className="relative p-4 pt-0"><h4 className="font-black text-2xl leading-none text-white drop-shadow">{k.name}</h4><p className="text-xs mt-2 text-white/90 leading-snug">{k.desc}</p><p className="text-[11px] font-bold mt-2 text-white">{k.count} • Tap to shop</p></div>
                 </a>
               ))}
             </div>
@@ -210,7 +224,7 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
         </div>
       </div>
 
-      <footer className="bg-white text-black px-4 sm:px-6 lg:px-12 pt-10 pb-6 border-t border-[#E5E2DB]">
+      <footer className="bg-[#FFF1E0] text-black px-4 sm:px-6 lg:px-12 pt-10 pb-6 border-t border-[#E5E2DB]">
         <div className="max-w-[1400px] mx-auto">
           <div className="flex flex-col sm:flex-row justify-between gap-6 pb-8 border-b border-[#E5E2DB]">
             <div><h2 className={`text-3xl font-black tracking-tighter ${gText}`} style={{ backgroundImage: GRADIENT }}>THE DIARY</h2><p className="text-[#5A5A55] text-sm mt-1 max-w-sm">Wear Your Story. The best local brands. One diary.</p><p className="text-[11px] tracking-[0.2em] text-[#8A857C] mt-3">JOHANNESBURG • SOWETO • TEMBISA • ALEX • PHELI • SOSHA</p></div>
@@ -220,7 +234,7 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
             <div><h3 className={`font-black text-sm tracking-[0.15em] ${gText}`} style={{ backgroundImage: GRADIENT }}>🚕 DELIVERY</h3><p className="text-[#8A857C] text-xs mt-1">Fast, tracked, no stress.</p><p className="text-sm mt-3 text-[#33332F] leading-relaxed">We deliver to your kasi.<br/>You track it with your code.</p><a href="/delivery" className="inline-block mt-4 px-5 py-3 rounded-full font-bold text-sm text-black" style={{ backgroundImage: GRADIENT }}>Delivery Info →</a></div>
             <div><h3 className={`font-black text-sm tracking-[0.15em] ${gText}`} style={{ backgroundImage: GRADIENT }}>↩️ RETURNS</h3><p className="text-[#8A857C] text-xs mt-1">Changed your mind?</p><p className="text-sm mt-3 text-[#33332F] leading-relaxed">7 days to return.<br/>Unworn + tags on.</p><a href="/delivery#returns" className="inline-block mt-4 px-5 py-3 rounded-full font-bold text-sm text-black" style={{ backgroundImage: GRADIENT }}>Returns Info →</a></div>
             <div><h3 className={`font-black text-sm tracking-[0.15em] ${gText}`} style={{ backgroundImage: GRADIENT }}>📦 TRACK PARCEL</h3><p className="text-[#8A857C] text-xs mt-1">Where is your parcel?</p><p className="text-sm mt-3 text-[#33332F] leading-relaxed">Ordered → At Rank →<br/>On Taxi → Delivered</p><a href="/track" className="inline-block mt-4 px-5 py-3 rounded-full font-bold text-sm text-black" style={{ backgroundImage: GRADIENT }}>Track Parcel →</a></div>
-            <div><h3 className={`font-black text-sm tracking-[0.15em] ${gText}`} style={{ backgroundImage: GRADIENT }}>📱 SOCIALS</h3><div className="flex flex-wrap gap-2 mt-3"><a href="https://instagram.com" target="_blank" className="bg-[#F6F5F2] hover:bg-black hover:text-white transition px-4 py-2.5 rounded-full text-sm font-bold">Instagram</a><a href="https://tiktok.com" target="_blank" className="bg-[#F6F5F2] hover:bg-black hover:text-white transition px-4 py-2.5 rounded-full text-sm font-bold">TikTok</a><a href="https://wa.me/27600000000" target="_blank" className="bg-[#F6F5F2] hover:bg-black hover:text-white transition px-4 py-2.5 rounded-full text-sm font-bold">WhatsApp</a></div><h3 className={`font-black text-sm tracking-[0.15em] mt-6 ${gText}`} style={{ backgroundImage: GRADIENT }}>HELP</h3><div className="mt-2 space-y-1 text-sm text-[#5A5A55]"><a href="/about" className="block hover:text-black">About</a><a href="/brands" className="block hover:text-black">Brands</a><a href="/shop" className="block hover:text-black">Shop</a><button onClick={() => setShowSignup(true)} className="block hover:text-black">Sell With Us</button><a href="/brand-dashboard" className="block hover:text-black font-bold">Brand Login →</a></div></div>
+            <div><h3 className={`font-black text-sm tracking-[0.15em] ${gText}`} style={{ backgroundImage: GRADIENT }}>📱 SOCIALS</h3><div className="flex flex-wrap gap-2 mt-3"><a href="https://instagram.com" target="_blank" className="bg-white hover:bg-black hover:text-white transition px-4 py-2.5 rounded-full text-sm font-bold">Instagram</a><a href="https://tiktok.com" target="_blank" className="bg-white hover:bg-black hover:text-white transition px-4 py-2.5 rounded-full text-sm font-bold">TikTok</a><a href="https://wa.me/27600000000" target="_blank" className="bg-white hover:bg-black hover:text-white transition px-4 py-2.5 rounded-full text-sm font-bold">WhatsApp</a></div><h3 className={`font-black text-sm tracking-[0.15em] mt-6 ${gText}`} style={{ backgroundImage: GRADIENT }}>HELP</h3><div className="mt-2 space-y-1 text-sm text-[#5A5A55]"><a href="/about" className="block hover:text-black">About</a><a href="/brands" className="block hover:text-black">Brands</a><a href="/shop" className="block hover:text-black">Shop</a><button onClick={() => setShowSignup(true)} className="block hover:text-black">Sell With Us</button><a href="/brand-dashboard" className="block hover:text-black font-bold">Brand Login →</a></div></div>
           </div>
           <div className="border-t border-[#E5E2DB] pt-4 flex flex-col sm:flex-row justify-between gap-2 text-xs text-[#8A857C]"><p>© 2026 <span className={`font-black ${gText}`} style={{ backgroundImage: GRADIENT }}>THE DIARY</span> — Johannesburg. Wear Your Story.</p><p>Pickup • Delivery via Taxi • No fuel, just batching.</p></div>
         </div>
@@ -234,7 +248,9 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
         <a href="/brands" className="flex flex-col items-center px-4 py-1 min-w-[64px]"><span className="text-lg">👕</span><span className="text-[11px] font-bold">Brands</span></a>
         <a href="/shop?openCart=1" className="flex flex-col items-center px-4 py-1 min-w-[64px]"><span className="text-lg">🛒</span><span className="text-[11px] font-bold">Cart</span></a>
       </nav>
-      <div className="md:hidden h-[70px] bg-[#F6F5F2]"></div>
+      <div className="md:hidden h-[70px] bg-[#FFF1E0]"></div>
+
+      <BackToTop />
     </main>
   );
 }
