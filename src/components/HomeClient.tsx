@@ -194,11 +194,11 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
     { name: "Hippy", tag: "HIPPY", desc: "Free, flowy, tie-dye, earthy", slug: "hippy", img: "/images/hippy.jpg", pos: "center" },
   ];
   const kasiList = [
-    { name: "Soweto", short: "SOWETO", desc: "Pantsula, Yanos, Kasi Kulture", count: "48 items", color: "bg-[#EDEAE3]", hoverColor: "bg-[#D8CFC0]" },
-    { name: "Tembisa", short: "TEMBISA", desc: "Streetwear, vintage, Yanos", count: "32 items", color: "bg-[#E8E2D6]", hoverColor: "bg-[#D5CDBA]" },
-    { name: "Alex", short: "ALEX", desc: "Alexandra - Kasi Kulture, Bujwa", count: "27 items", color: "bg-[#F0EDE8]", hoverColor: "bg-[#DDD6CB]" },
-    { name: "Pheli", short: "PHELI", desc: "Pretoria - Yanos, Heritage", count: "24 items", color: "bg-[#EDEAE3]", hoverColor: "bg-[#D8CFC0]" },
-    { name: "Sosha", short: "SOSHA", desc: "Soshanguve - Street, Pantsula", count: "19 items", color: "bg-[#E8E2D6]", hoverColor: "bg-[#D5CDBA]" },
+    { name: "Soweto", short: "SOWETO", desc: "Pantsula, Yanos, Kasi Kulture",  color: "bg-[#EDEAE3]", hoverColor: "bg-[#D8CFC0]" },
+    { name: "Tembisa", short: "TEMBISA", desc: "Streetwear, vintage, Yanos", color: "bg-[#E8E2D6]", hoverColor: "bg-[#D5CDBA]" },
+    { name: "Alex", short: "ALEX", desc: "Alexandra - Kasi Kulture, Bujwa", color: "bg-[#F0EDE8]", hoverColor: "bg-[#DDD6CB]" },
+    { name: "Pheli", short: "PHELI", desc: "Pretoria - Yanos, Heritage",  color: "bg-[#EDEAE3]", hoverColor: "bg-[#D8CFC0]" },
+    { name: "Sosha", short: "SOSHA", desc: "Soshanguve - Street, Pantsula",  color: "bg-[#E8E2D6]", hoverColor: "bg-[#D5CDBA]" },
   ];
 
   const goToFrame = (index: number) => { const c = framesRef.current; if (!c) return; c.scrollTo({ left: index * c.clientWidth, behavior: "smooth" }); setCurrentFrame(index); };
@@ -305,22 +305,21 @@ export default function HomeClient({ realProducts }: { realProducts: any[] }) {
             {!showAllStyles && <button onClick={() => setShowAllStyles(true)} className="w-full mt-3 rounded-[20px] py-4 font-bold text-sm text-black hover:scale-[1.01] transition" style={{ backgroundImage: GRADIENT }}>+ Show {allStyles.length - 4} More Styles ↓</button>}
           </div>
 
-          <div className="mt-10">
-            <p className="text-[11px] tracking-[0.25em] text-[#8A857C]">SHOP • 02</p>
-            <h3 className="text-3xl sm:text-4xl font-black tracking-tighter mt-1">Shop By Kasi.</h3>
-            <p className="text-[#5A5A55] text-sm mt-1">Tap your kasi to shop it.</p>
-            <div className="flex gap-3 mt-5 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-5 sm:overflow-visible snap-x snap-mandatory" style={{ scrollbarWidth: "none" }}>
-              {kasiList.map((k) => (
-                <a key={k.name} href="/shop" onMouseEnter={() => setHoveredKasi(k.name)} onMouseLeave={() => setHoveredKasi(null)} className={`group shrink-0 w-[170px] sm:w-auto snap-start text-left rounded-[20px] border-2 overflow-hidden h-[220px] sm:h-[240px] flex flex-col justify-between transition-all duration-300 relative ${hoveredKasi === k.name ? "-translate-y-1 shadow-xl scale-[1.02]" : "border-[#E5E2DB]"}`} style={hoveredKasi === k.name ? { borderColor: "#FF8C18", boxShadow: "0 0 0 3px #FFCC2A" } : {}}>
-                  <img src="/images/kasi-signs.jpg" alt={`${k.name} kasi signs`} className="card-zoom absolute inset-0 w-full h-full object-cover object-center" />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/10" />
-                  <div className="relative flex justify-between items-start p-4 pb-0"><span className="bg-white text-[10px] font-bold px-2.5 py-1 rounded-full">{k.short}</span><span className={`w-[36px] h-[36px] rounded-full flex items-center justify-center font-bold transition-all duration-300 ${hoveredKasi === k.name ? "text-black scale-110 rotate-[-45deg]" : "bg-white border border-black"}`} style={hoveredKasi === k.name ? { backgroundImage: GRADIENT } : {}}>→</span></div>
-                  <div className="relative p-4 pt-0"><h4 className="font-black text-2xl leading-none text-white drop-shadow">{k.name}</h4><p className="text-xs mt-2 text-white/90 leading-snug">{k.desc}</p><p className="text-[11px] font-bold mt-2 text-white">{k.count} • Tap to shop</p></div>
-                </a>
-              ))}
-            </div>
-            <p className="sm:hidden text-center text-[11px] font-bold text-[#8A857C] mt-1">← SWIPE KASI →</p>
-          </div>
+          <div className="flex gap-3 mt-5 overflow-x-auto pb-2 -mx-4 px-4 sm:mx-0 sm:px-0 sm:grid sm:grid-cols-5 sm:overflow-visible snap-x snap-mandatory" style={{ scrollbarWidth: "none" }}>
+  {kasiList.map((k) => (
+    <a key={k.name} href="/shop" onMouseEnter={() => setHoveredKasi(k.name)} onMouseLeave={() => setHoveredKasi(null)} className={`group shrink-0 w-[170px] sm:w-auto snap-start text-left rounded-[20px] border-2 overflow-hidden h-[220px] sm:h-[240px] flex flex-col justify-between transition-all duration-300 relative ${hoveredKasi === k.name ? "-translate-y-1 shadow-xl scale-[1.02]" : "border-[#E5E2DB]"}`} style={hoveredKasi === k.name ? { borderColor: "#FF8C18", boxShadow: "0 0 0 3px #FFCC2A" } : {}}>
+      <img src="/images/kasi-signs.jpg" alt={`${k.name} kasi signs`} className="card-zoom absolute inset-0 w-full h-full object-cover object-center" />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-black/10" />
+      <div className="relative flex justify-end items-start p-4 pb-0">
+        <span className={`w-[36px] h-[36px] rounded-full flex items-center justify-center font-bold transition-all duration-300 ${hoveredKasi === k.name ? "text-black scale-110 rotate-[-45deg]" : "bg-white border border-black"}`} style={hoveredKasi === k.name ? { backgroundImage: GRADIENT } : {}}>→</span>
+      </div>
+      <div className="relative p-4 pt-0">
+        <h4 className="font-black text-2xl leading-none text-white drop-shadow">{k.name}</h4>
+        <p className="text-xs mt-2 text-white/90 leading-snug">{k.desc}</p>
+      </div>
+    </a>
+  ))}
+</div>
 
           <div className="mt-10">
             <p className="text-[11px] tracking-[0.25em] text-[#8A857C]">SHOP • 03</p>
